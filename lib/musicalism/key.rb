@@ -1,19 +1,21 @@
+# frozen_string_literal: true
+
 module Musicalism
   class Key
     MODES = %i[major minor].freeze
     ROMAN_NUMERALS = %w[I II III IV V VI VII].freeze
-    HARMONIC_FUNCTIONS = {
+    HARMONIC_FUNCTIONS = Ractor.make_shareable({
       tonic: %w[I VI III],
       subdominant: %w[IV II VI],
       dominant: %w[V VII]
-    }.freeze
+    })
     DEGREES_FROM_HARMONIC_MINOR = %i[dominant subtonic].freeze
     PREFERRED_PIVOT_NUMERALS = HARMONIC_FUNCTIONS[:subdominant]
     NEUTRAL_PIVOT_RANK = PREFERRED_PIVOT_NUMERALS.size
     TONIC_PIVOT_RANK = NEUTRAL_PIVOT_RANK + 1
     QUALITIES_WRITTEN_UPPER_CASE = %i[major augmented].freeze
 
-    attr_reader :tonic, :mode
+    attr_reader :tonic, :mode, :scale
 
     class << self
       def major(tonic)
@@ -39,6 +41,8 @@ module Musicalism
 
       @tonic = tonic.is_a?(Note) ? tonic : Note.new(tonic)
       @mode = mode
+      @scale = (major? ? MajorScale : MinorScale).new(@tonic)
+      freeze
     end
 
     def major?
@@ -47,10 +51,6 @@ module Musicalism
 
     def minor?
       mode == :minor
-    end
-
-    def scale
-      @scale ||= (major? ? MajorScale : MinorScale).new(tonic)
     end
 
     def signature

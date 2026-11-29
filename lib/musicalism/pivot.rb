@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Musicalism
   Pivot = Data.define(:chord, :from_key, :from_numeral, :to_key, :to_numeral) do
     def to_s

@@ -16,7 +16,7 @@ key.modulate_to('G major', via: :vi).map(&:to_midi)
 
 ## Installation
 
-Musicalism needs Ruby 3.2 or later.
+Musicalism needs Ruby 4.0 or later. It is Ractor safe: every constant is shareable, and `Note`, `Scale` and `Key` are frozen value objects that can be passed to Ractors without copying.
 
 ```bash
 gem install musicalism

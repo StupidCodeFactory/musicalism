@@ -1,11 +1,13 @@
+# frozen_string_literal: true
+
 module Musicalism
   class Chord
-    TRIAD_QUALITIES = {
+    TRIAD_QUALITIES = Ractor.make_shareable({
       [4, 3] => :major,
       [3, 4] => :minor,
       [3, 3] => :diminished,
       [4, 4] => :augmented
-    }.freeze
+    })
     VOICING_OCTAVE_SHIFTS = (-2..2).freeze
 
     attr_reader :notes
@@ -16,7 +18,7 @@ module Musicalism
 
     def initialize(notes, options = {})
       @notes = notes
-      inversion = options.delete(:inversion) || 0
+      inversion = options.fetch(:inversion, 0)
       inverse! inversion if inversion > 0
     end
 
