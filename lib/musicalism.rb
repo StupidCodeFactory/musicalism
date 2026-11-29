@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'musicalism/interval'
 require 'musicalism/note'
 require 'musicalism/chord'

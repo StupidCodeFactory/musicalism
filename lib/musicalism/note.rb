@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Musicalism
   class Note
     include Comparable
@@ -6,7 +8,7 @@ module Musicalism
 
     attr_reader :pitch, :octave, :alteration
 
-    NOTES = [
+    NOTES = Ractor.make_shareable([
       ['G##', 'A', 'Bbb'],
       ['A#',  'Bb', 'Cbb'],
       ['A##', 'B',  'Cb'],
@@ -19,7 +21,7 @@ module Musicalism
       ['E##', 'F#', 'Gb'],
       ['F##', 'G',  'Abb'],
       ['G#',  'Ab']
-    ]
+    ])
 
     LOWEST_MIDI_NOTE_NUMBER = 21
     HIGHEST_MIDI_NOTE_NUMBER = 108
@@ -27,9 +29,10 @@ module Musicalism
     SEMITONES_PER_OCTAVE = 12
     NATURAL_SEMITONES_FROM_C = { 'C' => 0, 'D' => 2, 'E' => 4, 'F' => 5, 'G' => 7, 'A' => 9, 'B' => 11 }.freeze
     ALTERATION_SEMITONES = { '#' => 1, 'b' => -1 }.freeze
-    SPELLINGS_FROM_C = NOTES.rotate(NOTES.index { |spellings| spellings.include?('C') }).freeze
+    SPELLINGS_FROM_C = Ractor.make_shareable(NOTES.rotate(NOTES.index { |spellings| spellings.include?('C') }))
 
-    NOTE_PARTS = %i[pitch octave alteration]
+    NOTE_PARTS = %i[pitch octave alteration].freeze
+
     class << self
       def parse_note_and_alteration(string)
         matchdata = string.match(NOTE_PARSER)
@@ -74,9 +77,10 @@ module Musicalism
 
     def initialize(note, octave = nil)
       parsed_note_info = self.class.parse_note_and_alteration("#{note}#{octave}")
-      self.pitch      = parsed_note_info[:pitch]
+      self.pitch      = -parsed_note_info[:pitch]
       self.octave     = parsed_note_info[:octave]
-      self.alteration = parsed_note_info[:alteration]
+      self.alteration = parsed_note_info[:alteration] && -parsed_note_info[:alteration]
+      freeze
     end
 
     def next

@@ -1,6 +1,8 @@
+# frozen_string_literal: true
+
 module Musicalism
   class Scale
-    attr_reader :root_note, :interval_generator
+    attr_reader :root_note, :interval_generator, :notes
 
     DEGREES = %i[
       tonic
@@ -18,13 +20,9 @@ module Musicalism
 
     def initialize(root_note)
       @root_note = root_note.is_a?(Note) ? root_note : Note.new(root_note)
-      @interval_generator = Interval.new
-    end
-
-    def notes
-      @notes ||= scale_structure.each_with_object([root_note]) do |semitones_from_root, scale|
-        scale << next_degree_note(scale.last, semitones_from_root)
-      end
+      @interval_generator = Interval.new.freeze
+      @notes = build_notes.freeze
+      freeze
     end
 
     def alterations
@@ -37,6 +35,12 @@ module Musicalism
     end
 
     private
+
+    def build_notes
+      scale_structure.each_with_object([root_note]) do |semitones_from_root, scale|
+        scale << next_degree_note(scale.last, semitones_from_root)
+      end
+    end
 
     def tertian_from(degree_index)
       notes_over_two_octaves.values_at(degree_index, degree_index + 2, degree_index + 4)

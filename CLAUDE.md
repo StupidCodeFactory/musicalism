@@ -8,11 +8,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Ruby 4.0.9 (`.ruby-version`). Non-interactive shells on this machine resolve to system Ruby 2.6, where `bundle install` fails. Prefix commands with `chruby-exec ruby-4.0.9 --`:
+Ruby 4.0.10 (`.ruby-version`). Non-interactive shells on this machine resolve to system Ruby 2.6, where `bundle install` fails. Prefix commands with `chruby-exec ruby-4.0.10 --`:
 
-- `chruby-exec ruby-4.0.9 -- bundle install`
-- `chruby-exec ruby-4.0.9 -- bundle exec rspec` - run all specs
-- `chruby-exec ruby-4.0.9 -- bundle exec rspec spec/musicalism/note_spec.rb:LINE` - run one example
+- `chruby-exec ruby-4.0.10 -- bundle install`
+- `chruby-exec ruby-4.0.10 -- bundle exec rspec` - run all specs
+- `chruby-exec ruby-4.0.10 -- bundle exec rspec spec/musicalism/note_spec.rb:LINE` - run one example
 - `script/console` - IRB with the gem loaded
 
 No linter is declared in the gemspec.
@@ -84,6 +84,15 @@ Short tonicizations that leave the key itself unchanged. `tonicize(:ii)` returns
   - `via:` picks the pivot yourself: either a numeral in the key you leave (`via: :vi`, any case) or a `Pivot` from `pivot_chords`. Only `via:` can use a tonic chord as the pivot.
   - With no usable pivot, the progression goes straight from I to V and I of the new key.
   - The chords are voice-led from the opening I (C4 E4 G4, C4 E4 A4, D4 F#4 A4, D4 G4 B4 for C to G via vi). `voice_leading: false` returns every chord in root position in its own key's octave. archaeopteryx's `Clip#modulate` passes `voice_leading:` through and its specs pin the voice-led chords, so change both repos together.
+
+## Ractor safety
+
+The gem is used from worker Ractors (a gRPC server with a Ractor pool), so keep it Ractor safe:
+
+- Every constant must be deeply frozen. Wrap nested literals in `Ractor.make_shareable`. `spec/musicalism/ractor_spec.rb` checks every constant under `Musicalism`.
+- No class-level mutable state (class variables, memoized class ivars).
+- `Note`, `Scale` and `Key` freeze themselves in `initialize` and compute everything up front, so they are shareable and cross Ractors without copying. Do not add `@x ||=` memoization to them. `Chord` stays mutable because `inverse!` is public API.
+- Every file starts with `# frozen_string_literal: true`.
 
 ## Specs
 
