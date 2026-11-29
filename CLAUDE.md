@@ -87,7 +87,7 @@ Short tonicizations that leave the key itself unchanged. `tonicize(:ii)` returns
 
 ## Ractor safety
 
-The gem is used from worker Ractors (a gRPC server with a Ractor pool), so keep it Ractor safe:
+The gem is Ractor safe. Keep it that way:
 
 - Every constant must be deeply frozen. Wrap nested literals in `Ractor.make_shareable`. `spec/musicalism/ractor_spec.rb` checks every constant under `Musicalism`.
 - No class-level mutable state (class variables, memoized class ivars).
